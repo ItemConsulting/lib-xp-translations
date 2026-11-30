@@ -19,8 +19,13 @@ repositories {
 }
 
 node {
-  download = true
-  version = "22.12.0"
+  // GitHub Actions sets CI, and has already installed Node with setup-node
+  download = !System.getenv("CI")
+  // Single source of truth for the Node version, shared with .github/workflows and nvm
+  version = file(".nvmrc").text.trim()
+  // In CI the build fails on a package-lock.json that has drifted from package.json,
+  // which a plain `npm install` would silently repair
+  npmInstallCommand = System.getenv("CI") ? "ci" : "install"
 }
 
 processResources {
@@ -77,7 +82,9 @@ publishing {
   repositories {
     maven {
       name = "itemtestRepository"
-      url = "https://repo.itemtest.no/releases"
+      url = version.endsWith("SNAPSHOT")
+        ? "https://repo.itemtest.no/snapshots"
+        : "https://repo.itemtest.no/releases"
       credentials(PasswordCredentials)
       authentication {
         basic(BasicAuthentication)
