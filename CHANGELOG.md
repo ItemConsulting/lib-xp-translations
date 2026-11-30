@@ -1,5 +1,11 @@
 # @item-enonic-types/lib-translations
 
+## 1.6.1
+
+### Patch Changes
+
+- 562e5c6: Fix `absoluteUrl` when a language is on the root vhost
+
 ## 1.6.0
 
 ### Minor Changes
